@@ -6,11 +6,19 @@ import android.graphics.Color
 import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : Activity() {
 
+    private lateinit var database: StrikeDatabase
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        database = DatabaseProvider.getDatabase(this)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -42,10 +50,38 @@ class MainActivity : Activity() {
             setPadding(0, 40, 0, 30)
         }
 
+        val status = TextView(this).apply {
+            text = "جاري تهيئة قاعدة البيانات..."
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(0, 20, 0, 0)
+        }
+
         root.addView(title)
         root.addView(subtitle)
         root.addView(welcome)
+        root.addView(status)
 
         setContentView(root)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                database.customerDao().getAll().collect { customers ->
+                    runOnUiThread {
+                        status.text = "قاعدة البيانات جاهزة\nعدد العملاء: ${customers.size}"
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    status.text = "تعذر الاتصال بقاعدة البيانات"
+                    Toast.makeText(
+                        this@MainActivity,
+                        e.message ?: "حدث خطأ",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
     }
 }
