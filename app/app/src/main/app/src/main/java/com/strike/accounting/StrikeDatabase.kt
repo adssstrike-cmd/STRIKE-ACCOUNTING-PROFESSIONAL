@@ -15,8 +15,14 @@ import androidx.room.RoomDatabase
     exportSchema = true
 )
 abstract class StrikeDatabase : RoomDatabase() {
+
     abstract fun customerDao(): CustomerDao
+
     abstract fun productDao(): ProductDao
+
     abstract fun invoiceDao(): InvoiceDao
+
+    abstract fun invoiceItemDao(): InvoiceItemDao
+
     abstract fun paymentDao(): PaymentDao
 }
